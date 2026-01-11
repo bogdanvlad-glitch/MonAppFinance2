@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MonAppFinance</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* --- Reset --- */
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter', sans-serif; background:#0f0f0f; color:#fff; overflow-x:hidden; }
+
+/* --- Page d'accueil --- */
+#login-page {
+    height:100vh; display:flex; justify-content:center; align-items:center;
+    flex-direction:column; background: #0f0f0f; position:relative;
+}
+canvas { position:absolute; top:0; left:0; z-index:0; }
+#login-form {
+    position:relative; z-index:1; text-align:center;
+    background: rgba(0,0,0,0.6); padding:40px; border-radius:20px;
+}
+#login-form h1 { font-size:3rem; margin-bottom:20px; color:#22d3ee; }
+#login-form input[type="email"] {
+    padding:15px; width:250px; border-radius:10px; border:none; margin-bottom:20px;
+}
+#login-form button {
+    padding:15px 30px; border:none; border-radius:50px; background:#22d3ee; color:#0f0f0f;
+    font-weight:600; cursor:pointer; transition:0.3s;
+}
+#login-form button:hover { background:#4f46e5; color:#fff; }
+
+/* --- Page principale --- */
+#main-page { display:none; padding:50px; text-align:center; background:#111; min-height:100vh; }
+#main-page h1 { font-size:3rem; margin-bottom:40px; color:#22d3ee; }
+
+/* Boutons principaux */
+.main-buttons { display:flex; justify-content:center; gap:30px; flex-wrap:wrap; margin-bottom:50px; }
+.main-buttons .btn {
+    background:#1f1f1f; padding:30px; border-radius:20px; width:250px; cursor:pointer; transition:0.3s;
+}
+.main-buttons .btn:hover { transform:translateY(-10px); background:#22d3ee; color:#0f0f0f; }
+.main-buttons .btn h3 { margin-bottom:10px; color:#4f46e5; }
+.main-buttons .btn p { color:#ccc; }
+
+/* Section infos */
+#about { max-width:800px; margin:auto; text-align:left; }
+#about h2 { font-size:2.5rem; color:#22d3ee; margin-bottom:20px; }
+#about p { font-size:1.2rem; color:#ccc; line-height:1.8; }
+
+/* --- Graphiques / contenus simulés --- */
+.card-content { margin-top:20px; background:#1f1f1f; padding:20px; border-radius:20px; display:none; }
+
+/* --- Responsive --- */
+@media(max-width:768px){
+    .main-buttons { flex-direction:column; align-items:center; }
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE D'ACCUEIL -->
+<div id="login-page">
+    <canvas id="bg-canvas"></canvas>
+    <form id="login-form">
+        <h1>MonAppFinance</h1>
+        <input type="email" placeholder="Entrez votre email" required>
+        <button type="submit">Se connecter</button>
+    </form>
+</div>
+
+<!-- PAGE PRINCIPALE -->
+<div id="main-page">
+    <h1>Bienvenue sur MonAppFinance</h1>
+    <div class="main-buttons">
+        <div class="btn" id="buy-stocks">
+            <h3>Acheter des actions</h3>
+            <p>Conseils d'investissement long ou court terme</p>
+            <div class="card-content">
+                <p>Exemple : 10 actions recommandées</p>
+                <canvas id="buy-chart" width="300" height="150"></canvas>
+            </div>
+        </div>
+        <div class="btn" id="search-stocks">
+            <h3>Chercher des actions</h3>
+            <p>Obtenez infos et graphique d'une action</p>
+            <div class="card-content">
+                <p>Exemple : Infos sur Apple</p>
+                <canvas id="search-chart" width="300" height="150"></canvas>
+            </div>
+        </div>
+        <div class="btn" id="my-stocks">
+            <h3>Mes actions</h3>
+            <p>Suivi de vos actions et conseils de vente</p>
+            <div class="card-content">
+                <p>Exemple : Vos actions actuelles et recommandations</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="about">
+        <h2>À propos de MonAppFinance</h2>
+        <p>MonAppFinance est votre assistant financier personnel en ligne. Il vous aide à décider dans quelles actions investir selon vos objectifs à court ou long terme. Grâce à des analyses claires et des recommandations précises, MonAppFinance vous accompagne dans la gestion de votre portefeuille, vous informe sur vos actions et propose des conseils professionnels pour optimiser vos investissements.</p>
+    </div>
+</div>
+
+<script>
+/* --- Fond animé simple --- */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let squares = [];
+for(let i=0;i<100;i++){
+    squares.push({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height,
+        size:Math.random()*20+5,
+        speed:Math.random()*1+0.2
+    });
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    squares.forEach(s=>{
+        ctx.fillStyle='rgba(34,211,238,0.3)';
+        ctx.fillRect(s.x,s.y,s.size,s.size);
+        s.y += s.speed;
+        if(s.y>canvas.height)s.y=-s.size;
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth; canvas.height=window.innerHeight;});
+
+/* --- Formulaire connexion --- */
+document.getElementById('login-form').addEventListener('submit', e=>{
+    e.preventDefault();
+    document.getElementById('login-page').style.display='none';
+    document.getElementById('main-page').style.display='block';
+});
+
+/* --- Boutons principaux --- */
+const buttons = document.querySelectorAll('.main-buttons .btn');
+buttons.forEach(btn=>{
+    btn.addEventListener('click',()=>{
+        const content = btn.querySelector('.card-content');
+        if(content.style.display==='block') content.style.display='none';
+        else content.style.display='block';
+    });
+});
+</script>
+
+</body>
+</html>
